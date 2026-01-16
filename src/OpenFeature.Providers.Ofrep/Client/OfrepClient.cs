@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http;
 #endif
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
@@ -338,12 +339,17 @@ internal sealed partial class OfrepClient : IOfrepClient
         string path = $"{OfrepPaths.Evaluate}{encodedFlagKey}";
 
         var evaluationContextDict = (context ?? EvaluationContext.Empty).ToDictionary();
+        var requestBody = new OfrepRequest { Context = evaluationContextDict };
+
+        // Eagerly serialize to ensure the request body is properly included.
+        // Using StringContent instead of JsonContent to avoid potential lazy serialization issues.
+        var jsonContent = JsonSerializer.Serialize(requestBody, JsonOptions);
 
         var request = new HttpRequestMessage()
         {
             Method = HttpMethod.Post,
             RequestUri = new Uri(path, UriKind.Relative),
-            Content = JsonContent.Create(new OfrepRequest { Context = evaluationContextDict }, options: JsonOptions)
+            Content = new StringContent(jsonContent, Encoding.UTF8, "application/json")
         };
 
         return request;

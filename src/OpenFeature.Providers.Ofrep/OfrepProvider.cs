@@ -163,9 +163,14 @@ public sealed class OfrepProvider : FeatureProvider, IDisposable
             await this._client.EvaluateFlag(flagKey, defaultValue.AsObject,
                 context, cancellationToken).ConfigureAwait(false);
 
+        // Convert the response value to an OpenFeature Value.
+        // The response.Value may be a JsonElement when deserializing object types,
+        // so we need to properly convert it to a Value.
+        var resultValue = JsonElementExtensions.ToValue(response.Value);
+
         return new ResolutionDetails<Value>(
             flagKey,
-            response.Value != null ? new Value(response.Value) : new Value(String.Empty),
+            resultValue,
             MapErrorType(response.ErrorCode ?? string.Empty),
             reason: response.Reason,
             variant: response.Variant,

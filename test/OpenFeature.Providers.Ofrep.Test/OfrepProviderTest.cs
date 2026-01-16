@@ -226,7 +226,7 @@ public class OfrepProviderTest : IDisposable
     }
 
     [Fact]
-    public async Task ResolveStructureValueAsync_ShouldReturnEmptyStringValue_WhenClientReturnsNullValue()
+    public async Task ResolveStructureValueAsync_ShouldReturnNullValue_WhenClientReturnsNullValue()
     {
         // Arrange
         const string flagKey = "test-flag";
@@ -246,7 +246,7 @@ public class OfrepProviderTest : IDisposable
 
         // Assert
         Assert.Equal(flagKey, result.FlagKey);
-        Assert.Equal(string.Empty, result.Value.AsString);
+        Assert.True(result.Value.IsNull);
         Assert.Equal(ErrorType.None, result.ErrorType);
         Assert.Equal("null", result.Variant);
     }
